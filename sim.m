@@ -1,3 +1,4 @@
+clf;
 rng(0);
 
 %% Generating PSD
@@ -5,6 +6,7 @@ rng(0);
 f = (1:0.5:40)'; % 1-40 Hz
 
 min_v = 0.3;
+max_p = 10;
 
 true_b = 2.0; true_chi = 1.5;
 y = true_b - true_chi * log10(f); % aperiodic component
@@ -20,36 +22,33 @@ apc = generate_aperiodic(2.7, 1.8, .82, f);
 %% Remove aperiodic fit
 y = y - apc;
 
-hold on; plot(f, y); plot(f, apc);
+hold on;
+plot(f, y); plot(f, apc);
 
 %% Extracting peaks
+peaks = zeros(0, 5);
 
-% ====================================
-%!! Not efficient for frequent peaks.
-% ====================================
+% Identify peaks
+for i = 1:max_p
 
-peaks  = [];
-freqs  = [];
-wdths  = [];
-detect = false;
+  % Identify peak parameters
+  [g_param, con] = gaussian_peaks_identifier(y, min_v, f);
 
-for i=2:length(y)
-  if ( y(i) < y(i-1) && detect && y(i) > min_v)
-
-    % ==============================================================
-    %!! Better detection algorithm to detect frequent peaks and FWHM
-    % ==============================================================
-
-    for j = 1:i
-      if (y(i)/2 == round(y(j)))
-        wdths(i) = y(i)/2;
-      endif
-    endfor
-
-    peaks(i) = y(i);
-    freqs(i) = f(i);
-    detect   = false;
-  elseif (y(i) < y(i-1))
-    detect = true;
+  if (!con)
+    break
   endif
+
+  % Store peaks
+  peaks(i,:) = g_param;
+
+  % Fit the peak
+  g_dist = generate_periodic(g_param(1), g_param(2), g_param(3), f);
+
+  % remove peak
+  y = y - g_dist;
+
 endfor
+
+%% Add the estimated aperiodic back
+y = y + apc;
+plot(f, y);
