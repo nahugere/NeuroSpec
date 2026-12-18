@@ -5,7 +5,7 @@ rng(0);
 
 f = (1:0.5:40)'; % 1-40 Hz
 
-min_v = 0.3;
+min_v = 0.01;
 max_p = 10;
 
 true_b = 2.0; true_chi = 1.5;
@@ -17,7 +17,11 @@ y = y + 0.02 * randn(size(f));
 plot(f, y);
 
 %% Estimating aperiodic fit
-apc = generate_aperiodic(2.7, 1.8, .82, f);
+
+% In the log plane, it becomes linear and linear regression can be applied
+% to estimate the offset and the slope.
+params = polyfit(log10(f), y, 1);
+apc    = params(2) + (params(1)*log10(f));
 
 %% Remove aperiodic fit
 y = y - apc;
