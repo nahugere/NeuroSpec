@@ -1,5 +1,5 @@
 clf;
-rng(0);
+##rng(0);
 
 %% Generating PSD
 
@@ -15,6 +15,8 @@ y = y + 0.4 * exp(-(f - 22).^2 / (2 * 2.0^2)); % beta-like peak
 y = y + 0.02 * randn(size(f));
 
 plot(f, y);
+
+y_original = y;
 
 %% Estimating aperiodic fit
 
@@ -56,3 +58,26 @@ endfor
 %% Add the estimated aperiodic back
 y = y + apc;
 plot(f, y);
+
+%% Construct the fit
+fitpar = polyfit(log10(f), y, 1);
+fitted = fitpar(2) + (fitpar(1)*log10(f));
+
+for i = 1:size(peaks)(1)
+  % Generate Gaussian Peak
+  g = generate_periodic(peaks(i, 1),peaks(i, 2),peaks(i, 3),f);
+
+  % Add to the fit
+  fitted = fitted + g;
+
+endfor
+
+
+%% Calculate effectiveness
+R  = corr(y_original, fitted);
+R2 = R.^2;
+
+MAE = mean(abs(y_original - fitted));
+
+display(R2);
+display(MAE);
