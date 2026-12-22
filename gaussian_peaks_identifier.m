@@ -9,44 +9,83 @@
 
 function [g, con] = gaussian_peaks_identifier(PSD, min_peak, f)
 
-  % Detect global maximum
-  global_max = max(PSD);
-  max_idx    = find(PSD == global_max);
-  half_max   = global_max / 2;
-  c_freq     = f(max_idx);
-  con        = true;
+  con = false;
+  g = [0 0 0 0 0];
 
-  if (global_max <= min_peak)
-    con = false
-    g   = 0
-    return
+  % Ensure column vectors
+  PSD = PSD(:);
+  f = f(:);
+
+  % Find global maximum
+  [global_max, max_idx] = max(PSD);
+
+  c_freq = f(max_idx);
+
+  % Check minimum peak height
+  if (global_max < min_peak)
+    return;
   endif
 
-  % Detect the freq for half max on the left side
+  half_max = global_max / 2;
 
-  %%%%% !!!!! Remove one sided peaks
+  %% Find left half-height boundary
 
-  f1 = 1;
-  for i = max_idx-1:-1:1
-    if (PSD(i) >= half_max)
-      f1 = i;
-    else
-      break
-    endif
-  endfor
+  left_idx = max_idx;
 
-  % Detect the freq for half max on the right side
-  f2 = 1;
-  for i = max_idx+1:1:length(PSD)
-    if (PSD(i) >= half_max)
-      f2 = i;
-    else
-      break
-    endif
-  endfor
+  while (left_idx > 1 && PSD(left_idx-1) >= half_max)
+    left_idx--;
+  endwhile
 
-  width = sqrt( (f(f2) - f(f1)) / sqrt( 2 * log(2)) );
+  % Reject if the peak reaches the left frequency boundary
+  if (left_idx == 1)
+    return;
+  endif
 
-  g = [global_max c_freq width f(f1) f(f2)];
+  % Interpolate the left crossing
+  x1 = f(left_idx-1);
+  x2 = f(left_idx);
+
+  y1 = PSD(left_idx-1);
+  y2 = PSD(left_idx);
+
+  f_left = x1 + (half_max-y1)*(x2-x1)/(y2-y1);
+
+  %% Find right half-height boundary
+
+  right_idx = max_idx;
+
+  while (right_idx < length(PSD) && PSD(right_idx+1) >= half_max)
+    right_idx++;
+  endwhile
+
+  % Reject if the peak reaches the right frequency boundary
+  if (right_idx == length(PSD))
+    return;
+  endif
+
+  % Interpolate the right crossing
+  x1 = f(right_idx);
+  x2 = f(right_idx+1);
+
+  y1 = PSD(right_idx);
+  y2 = PSD(right_idx+1);
+
+  f_right = x1 + (half_max-y1)*(x2-x1)/(y2-y1);
+
+  %% Estimate standard deviation
+
+  left_width = c_freq - f_left;
+  right_width = f_right - c_freq;
+
+  % Use the shorter side
+  width = min(left_width, right_width);
+
+  sd = width / sqrt(2 * log(2));
+
+  %% Return parameters
+
+  g = [global_max, c_freq, sd, f_left, f_right];
+
+  con = true;
 
 endfunction
