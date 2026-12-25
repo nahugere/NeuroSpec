@@ -80,7 +80,7 @@ function [g, con] = gaussian_peaks_identifier(PSD, min_peak, f)
   % Use the shorter side
   width = min(left_width, right_width);
 
-  sd = width / sqrt(2 * log(2));
+  sd = width / sqrt(2 * log10(2));
 
   %% Return parameters
 

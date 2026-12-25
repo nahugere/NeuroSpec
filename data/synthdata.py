@@ -13,8 +13,7 @@ class GenData:
         return a
 
     def generate_noise(self, f, a, x, y):
-        n = [ a * random.uniform(x, y) for i in f ]
-        return n
+        return a * np.random.randn(len(f))
 
 class SynthData:
 
