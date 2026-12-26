@@ -4,7 +4,8 @@ import matplotlib.pyplot as plt
 
 from data.synthdata import GenData
 from neurospec.gaussian_peak_identifier import gaussian_peak_identifier
-
+from neurospec.plots.errors import visualize_errors
+from neurospec.plots.plot_process import plot_process
 
 class NeuroSpec:
 
@@ -100,31 +101,6 @@ class NeuroSpec:
         self.run_tests()
 
         # Plot
-        fig, ax = plt.subplots(figsize=(10, 5))
-
-        ax.plot(
-            self.f, self.psd_original,
-            label="Original PSD"
-        )
-
-        ax.plot(
-            self.f, self.ap,
-            label="Aperiodic component"
-        )
-
-        ax.plot(
-            self.f, fitted,
-            label="Final fit",
-            linewidth=2
-        )
-
-        ax.set_xlabel("Frequency (Hz)")
-        ax.set_ylabel("Power")
-        ax.set_title("NeuroSpec")
-
-        ax.legend()
-        ax.grid()
-
+        plot_process(self.f, self.psd_original, initial_ap, flattened, peaks, fitted)
+        visualize_errors(self.f, self.psd_original, fitted)
         plt.show()
-
-        return fitted

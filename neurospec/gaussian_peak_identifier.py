@@ -51,5 +51,4 @@ def gaussian_peak_identifier(psd, min_v, f):
 
     width = min(left_width, right_width)
     sd = width / np.sqrt(2 * np.log(2))
-    print(sd)
     return True, np.array([global_peak, c_freq, sd, f_left, f_right])
