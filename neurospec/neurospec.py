@@ -1,11 +1,20 @@
+"""
+Spectral parameterization into aperiodic and periodic (Gaussian) components.
 
-import numpy as np
-import matplotlib.pyplot as plt
+A simplified reimplementation of the algorithm described in:
+
+Donoghue, T., Haller, M., Peterson, E. J., Varma, P., Sebastian, P., Gao, R., Noto, T., Lara, A. H., Wallis, J. D., Knight, R. T., Shestyuk, A., & Voytek, B. (2020).
+Parameterizing neural power spectra into periodic and aperiodic components. Nature Neuroscience, 23(12), 1655–1665.
+https://doi.org/10.1038/s41593-020-00744-x
+
+"""
 
 from data.synthdata import GenData
 from neurospec.gaussian_peak_identifier import gaussian_peak_identifier
 from neurospec.plots.errors import visualize_errors
 from neurospec.plots.plot_process import plot_process
+import numpy as np
+import matplotlib.pyplot as plt
 
 class NeuroSpec:
 
