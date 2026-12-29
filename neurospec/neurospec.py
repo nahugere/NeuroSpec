@@ -20,12 +20,23 @@ class NeuroSpec:
         self.ap = None
         self.fitted = None
 
-    def aperiodic_estimation(self, psd=None):
+    def ap_fit(self, f, psd):
+        """Fit a line to the given points, return the curve over self.f."""
+        slope, intercept = np.polyfit(np.log10(f), psd, 1)
+        return GenData().generate_aperiodic(self.f, intercept, slope)
+
+    def aperiodic_estimation(self, psd=None, pct=2.5):
         if psd is None:
             psd = self.psd_original.copy()
-        
-        slope, intercept = np.polyfit(np.log10(self.f), psd, 1)
-        return GenData().generate_aperiodic(self.f, intercept, slope)
+
+        fp_fit = self.ap_fit(self.f, psd)
+        flat = np.clip(psd - fp_fit, 0, None)
+        mask = flat <= np.percentile(flat, pct)
+
+        if mask.sum() >= 5:
+            return self.ap_fit(self.f[mask], psd[mask])
+
+        return fp_fit
 
     def gaussian_peaks(self, psd=None):
         if psd is None:

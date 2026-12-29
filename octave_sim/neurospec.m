@@ -1,8 +1,11 @@
 function neurospec(f, y, max_p, min_v)
   y_original = y
+  pct = 2.5
 
   % In the log plane, it becomes linear and linear regression can be applied
   % to estimate the offset and the slope.
+
+  % First-pass estimate
   params = polyfit(log10(f), y, 1);
   apc    = params(2) + (params(1)*log10(f));
 
