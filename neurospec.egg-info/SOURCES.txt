@@ -1,0 +1,14 @@
+pyproject.toml
+neurospec/gaussian_peak_identifier.py
+neurospec/init.py
+neurospec/neurospec.py
+neurospec.egg-info/PKG-INFO
+neurospec.egg-info/SOURCES.txt
+neurospec.egg-info/dependency_links.txt
+neurospec.egg-info/requires.txt
+neurospec.egg-info/top_level.txt
+neurospec/plots/errors.py
+neurospec/plots/plot_process.py
+tests/test_peak_detection.py
+tests/test_periodic.py
+tests/test_signals.py

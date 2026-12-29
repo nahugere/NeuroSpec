@@ -70,12 +70,12 @@ class NeuroSpec:
 
     def run_tests(self):
         R = np.corrcoef(self.psd_original, self.fitted)[0, 1]
-        R2 = R ** 2
-        MAE = np.mean(np.abs(self.psd_original - self.fitted))
-        print("R²:", R2)
-        print("MAE:", MAE)
+        self.R2 = R ** 2
+        self.MAE = np.mean(np.abs(self.psd_original - self.fitted))
+        print("R²:", self.R2)
+        print("MAE:", self.MAE)
 
-    def run(self):
+    def run(self, plot=True):
 
         # Initial aperiodic estimate
         initial_ap = self.aperiodic_estimation()
@@ -95,12 +95,13 @@ class NeuroSpec:
             )
 
         # Construct final model
-        fitted = self.construct_fit()
+        self.fitted = self.construct_fit()
 
         # Evaluate
         self.run_tests()
 
         # Plot
-        plot_process(self.f, self.psd_original, initial_ap, flattened, peaks, fitted)
-        visualize_errors(self.f, self.psd_original, fitted)
-        plt.show()
+        if plot:
+            plot_process(self.f, self.psd_original, initial_ap, flattened, peaks, self.fitted)
+            visualize_errors(self.f, self.psd_original, self.fitted)
+            plt.show()
